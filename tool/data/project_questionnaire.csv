@@ -1,0 +1,29 @@
+section,question,answer,example,unit,used_by
+# MASON BEE PROJECT QUESTIONNAIRE. Fill in the "answer" column for each plan you test (Excel: Save As CSV UTF-8).,,,,,
+PROJECT,Project name,,Riverside Offices,,report title / file names
+PROJECT,Building use,,office / school / residence / clinic,,picks the fire-code travel limit below
+PROJECT,Source of the plan and permission to use it,,our studio project / architect with permission,,presentation credits
+PROJECT,Plan file,,riverside_L00-L02.dwg,,
+DRAWING,Units the drawing is really in,,mm / cm / m / inches / feet,,Survey unit_scale; Mason Bee Trace checks this
+DRAWING,Number of floors to test,,3,floors,Trace: one run per floor
+DRAWING,Floor-to-floor height,,3.2,m,Trace: FloorHeight_m (floors are told apart by height)
+DRAWING,Are the floors drawn side by side or stacked?,,side by side,,Trace keeps x/y and raises each floor
+DRAWING,Layer(s) holding the walls,,0 / A-WALL,,Trace / trace_3dm.py --layers
+DRAWING,Are rooms labelled with names (text) in the drawing?,,yes,,Trace finds rooms from these labels
+DRAWING,Are door swings drawn?,,yes / no (gaps only),,Trace opens doors at swings; else add DOOR points by hand
+DRAWING,Widest door opening,,1.0,m,Trace: MaxDoor_m
+BRIEF,Brief file (filled data/brief_template.csv),,brief_riverside.csv,,Mason Bee Area brief_path
+BRIEF,Default area tolerance,,10,%,Mason Bee Area default_tol
+BRIEF,Target net-to-gross efficiency,,75,%,compare with NET:GROSS in the summary
+FIRE,Fire code / standard,,Approved Document B (England) / NBC 2016 (India) / IBC,,
+FIRE,Maximum travel distance to an exit,,25,m,Mason Bee Fire Escape max_distance
+FIRE,Sprinklered?,,no,,may raise the travel limit in your code
+FIRE,One-way or two-way escape?,,one-way,,may change the travel limit
+FIRE,Where are the exits on each floor?,,L00: front door + back door; upper floors: stair core,,EXIT points (Trace puts them at UP/DN/STAIR/EXIT texts)
+FIRE,Walking speed for the simulation,,1.2,m/s,Mason Bee Fire Escape walk_speed
+FIRE,Grid cell size,,0.5,m,Mason Bee Fire Escape cell
+RESULTS,Rooms within brief (from the Mason Bee Area summary),,16 of 18,,presentation
+RESULTS,Net-to-gross (from the summary),,72 %,,presentation
+RESULTS,Longest escape route (from the report),,29.6 m,m,presentation
+RESULTS,Rooms over the travel limit,,3,,presentation
+RESULTS,What Trace got wrong and you fixed by hand,,2 doors added; toilet split by shower line,,evaluation

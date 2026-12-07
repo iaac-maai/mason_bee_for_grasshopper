@@ -1,0 +1,9 @@
+room_type,count,target_area_m2,tolerance_pct
+Office,4,60,10
+Meeting,4,30,10
+Open Office,2,120,10
+Circulation,2,60,15
+WC,2,28,10
+Kitchen,2,28,10
+Stair,2,28,5
+Phone Booth,4,4,10
