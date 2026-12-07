@@ -9,6 +9,7 @@ Two live checks for architects working in Rhino / Grasshopper. Draw the rooms on
 | **Survey** | Room outlines on `ROOM::<Type>` layers, `DOOR` and `EXIT` points | Rooms, types, names, floors, doors and exits, read straight from the layers | One shared reader: draw on layers, never "Set multiple curves" again |
 | **Mason Bee Area** | The rooms, plus the client's brief (`brief.csv`) | Every room coloured green (OK), red (area exceeded) or orange (too small), missing room types, area per floor, an Excel-ready report | Area schedules live in Excel and drift away from the model. Mason Bee Area keeps them in sync, live |
 | **Mason Bee Fire Escape** | The rooms, doors, exits and a travel distance limit | A heatmap of walking distance to the nearest exit, the escape route from each room's worst point, rooms over the limit flagged | Escape distances are checked by hand, late. Mason Bee Fire Escape checks them while you draw. It can also suggest where a second stair core would help most |
+| **Mason Bee Move Wall** | A button press, then a click on a wall in Rhino | The wall slides on an orthogonal guide; every room that shares it follows, and the checks update | Rooms share walls: moving one outline by hand leaves gaps or overlaps |
 | **Mason Bee Build** | The same rooms, doors and exits | A cut-away model of the building: thick walls, doors with swings, windows, floor slabs and stairs | A plan you can show a client, not just a diagram, built from the same layers |
 
 ![Preview of Mason Bee Area and Mason Bee Fire Escape on the test office](preview/test_office_preview.png)
@@ -26,6 +27,7 @@ tool/
 │   ├── mason_bee_area.py       # area check against the brief
 │   ├── mason_bee_fire_escape.py      # escape distance check, evacuation, second-core suggestion
 │   ├── mason_bee_build.py      # the plan as a model: walls, doors, windows, slabs, stairs
+│   ├── mason_bee_move_wall.py  # a Grasshopper button for MoveWall (rhino/move_wall.py)
 │   └── mason_bee.gh            # the Grasshopper definition with all four components
 ├── rhino/
 │   ├── generate_test_model.py   # draws a 2-floor test office
@@ -120,7 +122,8 @@ How it works: the floor is rasterised into 5 cm cells; wall lines block cells. O
 
 Rooms share walls, so moving one outline by hand leaves gaps or overlaps. **MoveWall** moves the wall itself:
 
-1. Run `rhino/move_wall.py` (Rhino 8: `_-RunPythonScript` + the path, or from the ScriptEditor). Better, make an alias once: **Options → Aliases → New**, alias `MW`, macro `! _-RunPythonScript "C:\...\tool\rhino\move_wall.py"`.
+1. **In Grasshopper:** press the **Move a wall** button in `mason_bee.gh` (the **Mason Bee Move Wall** component, `grasshopper/mason_bee_move_wall.py`). It starts the command in Rhino as soon as Grasshopper has finished solving.
+   **Or in Rhino:** run `rhino/move_wall.py` (Rhino 8: `_-RunPythonScript` + the path, or from the ScriptEditor). Better, make an alias once: **Options → Aliases → New**, alias `MW`, macro `! _-RunPythonScript "C:\...\tool\rhino\move_wall.py"`.
 2. **Click a wall** in any view (the Top view is easiest).
 3. **Move the mouse:** the wall slides on an orthogonal guide (perpendicular to the wall), with a red live preview of every room that changes. Snaps work. Or **type a distance** + Enter (negative = the other way).
 4. **Click to place.** Every room sharing that straight wall updates, and rooms meeting it at a T-junction stretch with it. Only that floor changes. **Ctrl+Z** undoes it in one step.
@@ -129,7 +132,7 @@ With Survey's Timer running, Mason Bee Area and Mason Bee Fire Escape update rig
 
 ## Set up the Grasshopper definition
 
-Make four script components (or open `grasshopper/mason_bee.gh`, which has them all wired): Rhino 8: **Maths > Script > Python 3 Script**. Rhino 7: **Maths > Script > GhPython Script**. Paste a file into each, then add the inputs and outputs below (zoom in on the component to get the + / − buttons; right-click an input to set its **access** and **type hint**).
+Make the script components (or open `grasshopper/mason_bee.gh`, which has all five wired): Rhino 8: **Maths > Script > Python 3 Script**. Rhino 7: **Maths > Script > GhPython Script**. Paste a file into each, then add the inputs and outputs below (zoom in on the component to get the + / − buttons; right-click an input to set its **access** and **type hint**).
 
 ⚠️ **The two settings that matter:** every input marked *List* must be set to **List Access**, and the geometry inputs need the **type hint** shown (`Curve`, `Point3d`). Otherwise the component runs once per room, or receives IDs instead of geometry.
 
@@ -195,6 +198,15 @@ Display: `heatmap` and `signs` show their own colours (use a Shaded viewport). S
 - Show `core` (one square per floor) with a Custom Preview in a strong colour, `core_pt` with a Text Tag 3D, and `core_report` in a Panel. The report gives the route before and after for every room that improves, and two other good spots.
 - The result is cached, so it runs once (about 6 s in Rhino on the test office), not on every Timer frame.
 - **To accept it**, draw the stair there and put an `EXIT` point inside it. Mason Bee Fire Escape then checks the new layout.
+
+### Mason Bee Move Wall (`mason_bee_move_wall.py`)
+
+| Input | Access / type hint | Connect to |
+|---|---|---|
+| `move` | Item / bool | a **Button** (Params > Input > Button) |
+| `script_path` | Item / str | optional, path to `move_wall.py`. Empty = `../rhino/move_wall.py` next to the `.gh` file |
+
+Output: `log`. Press the button, then click a wall in Rhino and slide it (see *Editing walls: MoveWall* above). The command cannot run while Grasshopper is solving, so the button books it for the moment Rhino is idle.
 
 ### Mason Bee Build (`mason_bee_build.py`): the building, for screenshots
 

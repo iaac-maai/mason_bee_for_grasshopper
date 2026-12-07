@@ -23,6 +23,7 @@ model = _load("model", "rhino/generate_test_model.py")
 movewall = _load("movewall", "rhino/move_wall.py")
 trace = _load("mason_bee_trace", "rhino/mason_bee_trace.py")
 build = _load("mason_bee_build", "grasshopper/mason_bee_build.py")
+movebutton = _load("mason_bee_move_wall", "grasshopper/mason_bee_move_wall.py")
 
 
 def shoelace(poly):
@@ -352,6 +353,19 @@ class MasonBeeBuildTest(unittest.TestCase):
             if b["kind"] == "glass":
                 ox, oy = b["origin"][:2]
                 self.assertTrue(ox in (0.0, 30.0) or oy in (0.0, 15.0), (ox, oy))
+
+
+class MoveWallButtonTest(unittest.TestCase):
+    def test_finds_move_wall_from_the_gh_file(self):
+        gh_file = os.path.join(ROOT, "grasshopper", "mason_bee.gh")
+        found = movebutton.find_script(None, gh_file)
+        self.assertEqual(os.path.normcase(found), os.path.normcase(os.path.join(ROOT, "rhino", "move_wall.py")))
+
+    def test_a_given_path_wins_and_a_wrong_one_is_reported(self):
+        own = os.path.join(ROOT, "rhino", "move_wall.py")
+        self.assertEqual(movebutton.find_script(own, None), own)
+        self.assertIsNone(movebutton.find_script(os.path.join(ROOT, "nope.py"), None))
+        self.assertIsNone(movebutton.find_script(None, None))
 
 
 if __name__ == "__main__":
