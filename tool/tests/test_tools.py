@@ -22,6 +22,7 @@ fire_escape = _load("mason_bee_fire_escape", "grasshopper/mason_bee_fire_escape.
 model = _load("model", "rhino/generate_test_model.py")
 movewall = _load("movewall", "rhino/move_wall.py")
 trace = _load("mason_bee_trace", "rhino/mason_bee_trace.py")
+build = _load("mason_bee_build", "grasshopper/mason_bee_build.py")
 
 
 def shoelace(poly):
@@ -272,6 +273,85 @@ class TraceTest(unittest.TestCase):
         self.assertEqual(trace.guess_unit([(20.0, 20.0 / inch2), (5.0, 5.2 / inch2)])[1], "inches")
         self.assertEqual(trace.guess_unit([(20.0, 20e6)])[1], "millimetres")
         self.assertIsNone(trace.guess_unit([]))
+
+
+class SecondCoreTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.res = fire_escape.suggest_core(flat_rooms(), all_points("doors"), all_points("exits"),
+                                      max_distance=25.0, cell=0.5, step=2.0)
+
+    def test_before_matches_the_escape_check(self):
+        self.assertAlmostEqual(self.res["before"]["worst"], 30.1, delta=0.1)   # L01 Office A
+        self.assertEqual(self.res["before"]["fails"], 3)
+
+    def test_best_core_fixes_every_room(self):
+        b = self.res["best"]
+        self.assertEqual(b["fails"], 0)
+        self.assertLess(b["worst"], 20.0)
+        self.assertGreater(self.res["tried"], 20)
+
+    def test_core_is_stacked_in_a_room_on_every_floor_and_not_in_circulation(self):
+        b = self.res["best"]
+        self.assertEqual(len(b["rooms_hit"]), 2)                    # one room per floor
+        for name in b["rooms_hit"]:
+            self.assertFalse(any(w in name.lower() for w in fire_escape.CORE_AVOID), name)
+
+    def test_candidates_are_ranked(self):
+        worst = [c["worst"] for c in self.res["ranked"]]
+        self.assertEqual(worst, sorted(worst))
+
+    def test_a_second_exit_never_makes_a_route_longer(self):
+        for name, before, after in self.res["best"]["per_room"]:
+            self.assertLessEqual(after, before + 1e-9, name)
+
+
+class MasonBeeBuildTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.res = build.build_model(flat_rooms(), all_points("doors"), all_points("exits"), unit=1.0, wall_height=1.2)
+        cls.walls = [b for b in cls.res["boxes"] if b["kind"] == "wall"]
+
+    @staticmethod
+    def covers(b, x, y, z):
+        ox, oy, oz = b["origin"]
+        dx, dy = b["dir"]
+        u = (x - ox) * dx + (y - oy) * dy
+        v = (x - ox) * -dy + (y - oy) * dx
+        return b["u"][0] < u < b["u"][1] and b["v"][0] <= v <= b["v"][1] and b["w"][0] <= z - oz < b["w"][1]
+    def test_every_door_and_the_street_exit_gets_an_opening(self):
+        c = self.res["count"]
+        self.assertEqual(c["openings"], 17)                          # 8 doors per floor + the street door
+        for x, y, z in all_points("doors") + [(0.0, 7.0, 0.0)]:
+            self.assertFalse(any(self.covers(b, x, y, z + 0.5) for b in self.walls), (x, y, z))
+
+    def test_shared_walls_are_built_once_and_walls_stand_between_rooms(self):
+        pieces = build.wall_pieces(flat_rooms(), list(range(9)), 0.01)   # ground floor
+        keys = [tuple(sorted([p["a"], p["b"]])) for p in pieces]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertTrue(any(self.covers(b, 2.0, 6.0, 0.5) for b in self.walls))      # Office A | Corridor
+        self.assertFalse(any(self.covers(b, 2.0, 3.0, 0.5) for b in self.walls))     # middle of Office A
+
+    def test_doors_swing_into_rooms_and_exits_swing_out(self):
+        leaves = [b for b in self.res["boxes"] if b["kind"] == "leaf"]
+        office_a = [b for b in leaves if abs(b["origin"][1] - 6) < 0.3 and b["origin"][0] < 6 and b["origin"][2] == 0]
+        self.assertEqual(office_a[0]["dir"][1], -1.0)                 # into Office A, not the corridor
+        street = [b for b in leaves if b["origin"][0] < 0]
+        self.assertEqual(len(street), 1)                               # the west street door opens outwards
+
+    def test_stair_rises_one_floor_and_the_upper_slab_has_a_hole(self):
+        steps = [b for b in self.res["boxes"] if b["kind"] == "stair"]
+        self.assertEqual(self.res["count"]["steps"], 20)              # 3.5 m / 0.175 m
+        self.assertAlmostEqual(max(b["w"][1] for b in steps), 3.5)
+        self.assertEqual(self.res["slabs"][0]["holes"], [])
+        self.assertEqual(len(self.res["slabs"][1]["holes"]), 1)
+
+    def test_windows_only_on_outside_walls(self):
+        self.assertGreater(self.res["count"]["windows"], 20)
+        for b in self.res["boxes"]:
+            if b["kind"] == "glass":
+                ox, oy = b["origin"][:2]
+                self.assertTrue(ox in (0.0, 30.0) or oy in (0.0, 15.0), (ox, oy))
 
 
 if __name__ == "__main__":
