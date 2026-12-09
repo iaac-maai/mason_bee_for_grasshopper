@@ -11,7 +11,7 @@ import csv
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUTPUT_DIR = os.path.abspath(os.path.join(HERE, "..", "..", "rhino and gh"))
+OUTPUT_DIR = os.path.abspath(os.path.join(HERE, "..", "..", "..", "rhino and gh"))
 BRIEF = os.path.join(HERE, "..", "data", "brief_template.csv")
 FLOORS = [("L00", 0.0), ("L01", 3.2)]        # name, height (m)
 PLATE = (30.0, 15.0)                          # floor plate width x depth (m), corner at 0,0

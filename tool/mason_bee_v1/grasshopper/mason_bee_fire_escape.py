@@ -34,7 +34,7 @@ OUTPUTS
   colours       list of Colour  per room, for Custom Preview of the room outlines
   report        list of str     one line per room -> Panel
   people        list of Curve   one walking figure per room, on its escape route -> Custom Preview
-  people_colours list of Colour green = reaches the exit within the limit, red = too far
+  people_colours list of Colour green = within the limit, red = too far or no route
   signs         list of Mesh    blinking EXIT boxes above every exit (coloured, show as they are)
   sign_pts      list of Point3d -> Text Tag 3D with sign_labels
   sign_labels   list of str     "EXIT"
@@ -242,6 +242,17 @@ def escape_analysis(rooms, doors, exits, max_distance=25.0, cell=0.5, door_radiu
             reach = [c for c in mine if dist[c] is not None]
             r = {"name": rooms[i]["name"], "z": z, "worst": None, "worst_pt": None,
                  "route": [], "status": "NO ROUTE", "unreached_cells": len(mine) - len(reach)}
+            # Keep a marker inside the room even if no route can be computed.
+            # Unreachable rooms still need a visible person in the simulation.
+            if mine:
+                px = sum(p[0] for p in rooms[i]["poly"]) / len(rooms[i]["poly"])
+                py = sum(p[1] for p in rooms[i]["poly"]) / len(rooms[i]["poly"])
+                marker_cell = min(mine, key=lambda c: (centre(c)[0] - px) ** 2 + (centre(c)[1] - py) ** 2)
+                mx, my = centre(marker_cell)
+                r["marker_pt"] = (mx, my, z)
+            elif rooms[i]["poly"]:
+                # A room smaller than the grid can contain no sampled cells.
+                r["marker_pt"] = (rooms[i]["poly"][0][0], rooms[i]["poly"][0][1], z)
             if not fexits:
                 r["status"] = "NO EXIT ON FLOOR"
             if reach:
@@ -413,6 +424,30 @@ def stick_figure(x, y, z, hx, hy, walked, unit=1.0):
     return {"lines": lines, "head": (at(0, 1.62), 0.15 * unit)}
 
 
+def simulation_people(results, t, speed, unit=1.0, lift=0.0):
+    """Figures and colours for reachable walkers and stationary no-route rooms.
+
+    ``speed`` is in model units per second; ``unit`` is model units per metre.
+    A red stationary figure marks a room for which no escape route was found.
+    """
+    figures = []
+    for r in results:
+        route = r.get("route") or []
+        if r.get("worst") is not None and route:
+            walked = min(max(0.0, t) * speed, route_length(route))
+            x, y, z, hx, hy, _ = walker_at(route, walked)
+        elif r.get("marker_pt") is not None:
+            x, y, z = r["marker_pt"]
+            hx, hy, walked = 1.0, 0.0, 0.0
+        else:
+            continue
+        fig = stick_figure(x, y, z + lift, hx, hy, walked / unit, unit=unit)
+        colour = (46, 160, 90) if r["status"] == "OK" else (220, 50, 50)
+        figures.append({"name": r["name"], "status": r["status"], "figure": fig, "colour": colour,
+                        "heading": (hx, hy)})
+    return figures
+
+
 def sign_on(t):
     """Exit signs blink once a second: on for half a second, off for half a second."""
     return int(math.floor(t * 2.0)) % 2 == 0
@@ -472,7 +507,7 @@ if "ghenv" in globals():
         dpts = [(p.X, p.Y, p.Z) for p in doors]
         epts = [(p.X, p.Y, p.Z) for p in exits]
         # the walking grid only changes with the geometry: cache it, so animation frames stay fast
-        key = repr((rdata, dpts, epts, limit_m, cell_m, door_m, scale))
+        key = repr(("no-route-people-v1", rdata, dpts, epts, limit_m, cell_m, door_m, scale))
         cache = _sticky.get("mason_bee_fire_escape")
         fresh = not (cache and cache[0] == key)
         if fresh:
@@ -512,15 +547,15 @@ if "ghenv" in globals():
         cycle = (max([route_length(r["route"]) for r in walks]) / speed if walks else 10.0) + 3.0
         t = (_clock.time() % cycle) if play else (float(sim_time) if sim_time else 0.0)
         clock = "t = %.1f s" % t
-        for r in walks:
-            walked = min(t * speed, route_length(r["route"]))
-            x, y, z, hx, hy, arrived = walker_at(r["route"], walked)
-            fig = stick_figure(x, y, z + lift, hx, hy, walked / u, unit=u)
-            col = sd.Color.FromArgb(*((46, 160, 90) if r["status"] == "OK" else (220, 50, 50)))
+        for person in simulation_people(res["rooms"], t, speed, unit=u, lift=lift):
+            fig = person["figure"]
+            col = sd.Color.FromArgb(*person["colour"])
             for a, b in fig["lines"]:
                 people.append(rg.LineCurve(rg.Point3d(*a), rg.Point3d(*b)))
                 people_colours.append(col)
             c, rad = fig["head"]
+            # The head circle faces the same direction as the moving figure.
+            hx, hy = person["heading"]
             people.append(rg.ArcCurve(rg.Circle(rg.Plane(rg.Point3d(*c), rg.Vector3d(-hy, hx, 0)), rad)))
             people_colours.append(col)
         lit = sign_on(t)

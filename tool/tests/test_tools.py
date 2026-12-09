@@ -7,7 +7,7 @@ import os
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.join(os.path.dirname(HERE), "mason_bee_v1")
 
 
 def _load(name, rel):
@@ -111,6 +111,10 @@ class MasonBeeFireEscapeTest(unittest.TestCase):
         by = dict((r["name"], r) for r in self.run_model(doors)["rooms"])
         self.assertEqual(by["L01 Kitchen"]["status"], "NO ROUTE")
         self.assertEqual(by["L00 Kitchen"]["status"], "OK")
+        people = fire_escape.simulation_people(list(by.values()), 0.0, speed=1.2)
+        disconnected = next(p for p in people if p["name"] == "L01 Kitchen")
+        self.assertEqual(disconnected["status"], "NO ROUTE")
+        self.assertEqual(disconnected["colour"], (220, 50, 50))
 
     def test_heat_colour(self):
         self.assertEqual(fire_escape.heat_colour(0, 25), (40, 170, 90))
@@ -140,6 +144,25 @@ class SimulationTest(unittest.TestCase):
         self.assertAlmostEqual(fig["head"][0][2] + fig["head"][1], 1.77)
         mm = fire_escape.stick_figure(0, 0, 0, 1, 0, walked=0.4, unit=1000.0)  # millimetre model
         self.assertAlmostEqual(mm["head"][0][2], 1620.0)
+
+    def test_no_route_room_has_a_stationary_red_person(self):
+        room = [{"name": "Disconnected", "poly": [(0, 0), (4, 0), (4, 4), (0, 4)], "z": 0.0}]
+        # An exit on another floor leaves this room without a route.
+        result = fire_escape.escape_analysis(room, [], [(1, 1, 3.5)], cell=0.5)["rooms"]
+        self.assertEqual(result[0]["status"], "NO EXIT ON FLOOR")
+        first = fire_escape.simulation_people(result, 0, speed=1.2)
+        later = fire_escape.simulation_people(result, 10, speed=1.2)
+        self.assertEqual(len(first), 1)
+        self.assertEqual(first[0]["colour"], (220, 50, 50))
+        self.assertEqual(first[0]["figure"], later[0]["figure"])
+        self.assertEqual(first[0]["status"], "NO EXIT ON FLOOR")
+
+    def test_too_far_person_is_red_and_follows_route(self):
+        results = [{"name": "Far", "status": "TOO FAR", "worst": 7.0, "route": self.route}]
+        first = fire_escape.simulation_people(results, 0, speed=1.0)[0]
+        later = fire_escape.simulation_people(results, 2, speed=1.0)[0]
+        self.assertEqual(first["colour"], (220, 50, 50))
+        self.assertNotEqual(first["figure"], later["figure"])
 
     def test_signs_blink_once_a_second(self):
         self.assertEqual([fire_escape.sign_on(t) for t in (0.0, 0.4, 0.6, 1.0, 1.6)], [True, True, False, True, False])
@@ -357,7 +380,7 @@ class MasonBeeBuildTest(unittest.TestCase):
 
 class MoveWallButtonTest(unittest.TestCase):
     def test_finds_move_wall_from_the_gh_file(self):
-        gh_file = os.path.join(ROOT, "..", "rhino and gh", "mason_bee.gh")
+        gh_file = os.path.join(ROOT, "..", "..", "rhino and gh", "mason_bee.gh")
         found = movebutton.find_script(None, gh_file)
         self.assertEqual(os.path.normcase(found), os.path.normcase(os.path.join(ROOT, "rhino", "move_wall.py")))
 

@@ -428,3 +428,9 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Local Rhino locks, generated backups, and retained pre-reorganization snapshots
+*.3dm.rhl
+*.3dmbak
+rhino and gh/before_reorganization/
+tool/Hops Component/*.tmp
