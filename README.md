@@ -49,3 +49,11 @@ See [Limits](tool/README.md#limits).
 | **How** | |
 
 **Lessons learned:**
+
+## Repository layout
+
+- [`rhino and gh/`](rhino%20and%20gh/) contains the Rhino test models, Grasshopper definitions and drawing templates.
+- [`tool/mason_bee_v2/`](tool/mason_bee_v2/) contains the v2 GhPython scripts, Hops server, Trace scripts, brief and setup guide.
+- `tool/grasshopper/`, `tool/rhino/` and `tool/Hops Component/` retain the earlier scripts and documentation.
+
+Open `rhino and gh/mason_bee_v2.gh` with `rhino and gh/mason_bee_test_model.3dm` for the hybrid version. See the [v2 guide](tool/mason_bee_v2/README.md) for server startup and current Trace limitations. Earlier definitions retain their embedded scripts and may need explicit brief and Move Wall paths after relocation.

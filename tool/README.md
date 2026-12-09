@@ -97,7 +97,7 @@ If the path contains spaces, this form won't work: open `ScriptEditor` in Rhino 
 
 1. **Fill in** `data/project_questionnaire.csv` (units, floor height, fire code limit, where the exits are) and `data/brief_template.csv` (one row per room type). Both open in Excel; save as **CSV UTF-8**.
 2. **Get the plan into Mason Bee layers**, one of three ways:
-   - **Draw it** in `templates/mason_bee_template.3dm` (or `.dxf` in AutoCAD): replace the floor-plate rectangles, trace rooms on the `ROOM::<Type>` sublayers, add `DOOR` and `EXIT` points.
+   - **Draw it** in `../rhino and gh/mason_bee_template.3dm` (or `.dxf` in AutoCAD): replace the floor-plate rectangles, trace rooms on the `ROOM::<Type>` sublayers, add `DOOR` and `EXIT` points.
    - **Let Mason Bee Trace make the layers** (below) from an imported DWG/DXF.
    - Name your own layers `ROOM::<Type>` (or `ROOM-<Type>` in a DWG), `DOOR`, `EXIT`, `FLOORPLATE`.
 3. Open the Grasshopper definition, point Mason Bee Area's `brief_path` at your brief, set `max_distance` from the questionnaire.
@@ -132,7 +132,7 @@ With Survey's Timer running, Mason Bee Area and Mason Bee Fire Escape update rig
 
 ## Set up the Grasshopper definition
 
-Make the script components (or open `grasshopper/mason_bee.gh`, which has all five wired): Rhino 8: **Maths > Script > Python 3 Script**. Rhino 7: **Maths > Script > GhPython Script**. Paste a file into each, then add the inputs and outputs below (zoom in on the component to get the + / − buttons; right-click an input to set its **access** and **type hint**).
+Make the script components (or open `../rhino and gh/mason_bee.gh`, which has all five wired): Rhino 8: **Maths > Script > Python 3 Script**. Rhino 7: **Maths > Script > GhPython Script**. Paste a file into each, then add the inputs and outputs below (zoom in on the component to get the + / − buttons; right-click an input to set its **access** and **type hint**).
 
 ⚠️ **The two settings that matter:** every input marked *List* must be set to **List Access**, and the geometry inputs need the **type hint** shown (`Curve`, `Point3d`). Otherwise the component runs once per room, or receives IDs instead of geometry.
 
@@ -151,7 +151,7 @@ Make the script components (or open `grasshopper/mason_bee.gh`, which has all fi
 | `rooms` | List / Curve | Survey `rooms` |
 | `room_types`, `room_names`, `room_floors` | List | Survey |
 | `unit_scale` | Item / float | Survey |
-| `brief_path` | Item / str | optional, a **File Path** param for another brief. Empty = `brief.csv` next to the `.gh` file, or `../data/brief.csv` (that is how `mason_bee.gh` finds `tool/data/brief.csv`) |
+| `brief_path` | Item / str | optional, a **File Path** param for another brief. Empty = `brief.csv` next to the `.gh` file, or `../data/brief.csv` (for relocated legacy definitions, connect `tool/data/brief.csv` explicitly) |
 | `default_tol` | Item / float | optional, default 10 % |
 | `export` | Item / bool | a **Button**: writes the report |
 | `report_path` | Item / str | optional, default `area_report.csv` next to the `.gh` file |
@@ -204,7 +204,7 @@ Display: `heatmap` and `signs` show their own colours (use a Shaded viewport). S
 | Input | Access / type hint | Connect to |
 |---|---|---|
 | `move` | Item / bool | a **Button** (Params > Input > Button) |
-| `script_path` | Item / str | optional, path to `move_wall.py`. Empty = `../rhino/move_wall.py` next to the `.gh` file |
+| `script_path` | Item / str | optional, path to `move_wall.py`. For relocated legacy definitions, provide the full path to `tool/rhino/move_wall.py` |
 
 Output: `log`. Press the button, then click a wall in Rhino and slide it (see *Editing walls: MoveWall* above). The command cannot run while Grasshopper is solving, so the button books it for the moment Rhino is idle.
 
@@ -279,3 +279,5 @@ From the `tool/` folder:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+**Relocated legacy definitions:** `.gh`, `.3dm` and CAD template files are in `../rhino and gh/`. Their embedded scripts retain the original lookup rules; connect `tool/data/brief.csv` and `tool/rhino/move_wall.py` explicitly if their default paths are not found. The v2 definition and setup are described in [mason_bee_v2/README.md](mason_bee_v2/README.md).

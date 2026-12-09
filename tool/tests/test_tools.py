@@ -357,7 +357,7 @@ class MasonBeeBuildTest(unittest.TestCase):
 
 class MoveWallButtonTest(unittest.TestCase):
     def test_finds_move_wall_from_the_gh_file(self):
-        gh_file = os.path.join(ROOT, "grasshopper", "mason_bee.gh")
+        gh_file = os.path.join(ROOT, "..", "rhino and gh", "mason_bee.gh")
         found = movebutton.find_script(None, gh_file)
         self.assertEqual(os.path.normcase(found), os.path.normcase(os.path.join(ROOT, "rhino", "move_wall.py")))
 
