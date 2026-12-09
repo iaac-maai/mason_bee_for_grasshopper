@@ -264,7 +264,8 @@ if "ghenv" in globals():
         here = _here()
         if here:
             for cand in (os.path.join(here, "brief.csv"), os.path.join(here, "..", "data", "brief.csv"),
-                         os.path.join(here, "data", "brief.csv")):
+                         os.path.join(here, "data", "brief.csv"),
+                         os.path.join(here, "..", "tool", "mason_bee_v1", "data", "brief.csv")):
                 if os.path.isfile(cand):
                     return cand
         return None

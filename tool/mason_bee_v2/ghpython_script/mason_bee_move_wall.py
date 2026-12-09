@@ -27,7 +27,7 @@ def find_script(script_path, gh_file):
         return script_path if os.path.isfile(script_path) else None
     if gh_file:
         here = os.path.dirname(gh_file)
-        for cand in (os.path.join(here, "move_wall.py"), os.path.join(here, "..", "rhino", "move_wall.py")):
+        for cand in (os.path.join(here, "move_wall.py"), os.path.join(here, "trace", "move_wall.py"), os.path.join(here, "..", "tool", "mason_bee_v2", "ghpython_script", "move_wall.py"), os.path.join(here, "..", "rhino", "move_wall.py")):
             if os.path.isfile(cand):
                 return os.path.normpath(cand)
     return None

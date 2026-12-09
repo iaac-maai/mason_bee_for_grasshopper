@@ -1,0 +1,12 @@
+room_type,count,target_area_m2,tolerance_pct
+Balcony,5,7.0,10
+Bedroom,5,21.3,10
+Circulation,5,8.4,10
+Dresser,5,5.2,10
+Kitchen,2,14.2,10
+Living,3,28.3,10
+Pooja,1,0.5,10
+Staff Room,1,6.5,10
+Study,1,33.9,10
+Terrace,1,33.7,10
+Toilet,8,5.1,10

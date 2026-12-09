@@ -1,0 +1,12 @@
+room_type,count,target_area_m2,tolerance_pct,notes
+# MASON BEE BRIEF TEMPLATE. Open in Excel, replace the example rows, Save As "CSV UTF-8 (Comma delimited)".
+# One row per room TYPE. room_type must match the layer name in Rhino: ROOM::<room_type> (case does not matter).
+# count = how many rooms of this type. target_area_m2 = net area of ONE room. tolerance_pct = +/- % still OK (empty = 10).
+# Lines starting with # are ignored. The notes column is for you and is ignored too.
+Office,4,15,10,cellular office for 1-2 people
+Open Office,1,120,10,desks for 14
+Meeting,2,25,10,8 people
+Kitchen,1,20,15,
+WC,2,4,10,accessible WC counts as one
+Storage,1,8,20,
+Circulation,1,40,25,corridors and lobby on one floor

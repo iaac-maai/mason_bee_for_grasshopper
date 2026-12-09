@@ -11,6 +11,7 @@ import csv
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+OUTPUT_DIR = os.path.abspath(os.path.join(HERE, "..", "..", "..", "rhino and gh"))
 BRIEF = os.path.join(HERE, "..", "data", "brief_template.csv")
 FLOORS = [("L00", 0.0), ("L01", 3.2)]        # name, height (m)
 PLATE = (30.0, 15.0)                          # floor plate width x depth (m), corner at 0,0
@@ -96,6 +97,6 @@ def make_dxf(path):
 
 
 if __name__ == "__main__":
-    make_3dm(os.path.join(HERE, "mason_bee_template.3dm"))
-    make_dxf(os.path.join(HERE, "mason_bee_template.dxf"))
+    make_3dm(os.path.join(OUTPUT_DIR, "mason_bee_template.3dm"))
+    make_dxf(os.path.join(OUTPUT_DIR, "mason_bee_template.dxf"))
     print("written mason_bee_template.3dm and mason_bee_template.dxf")

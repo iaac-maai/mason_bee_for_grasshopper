@@ -244,7 +244,9 @@ def escape_analysis(rooms, doors, exits, max_distance=25.0, cell=0.5, door_radiu
                  "route": [], "status": "NO ROUTE", "unreached_cells": len(mine) - len(reach)}
             if not fexits:
                 r["status"] = "NO EXIT ON FLOOR"
-            if reach:
+            # A room is not fully escapable if any of its walkable cells are
+            # unreachable; do not report the reachable subset as an OK room.
+            if reach and len(reach) == len(mine):
                 w = max(reach, key=lambda c: dist[c])
                 path, c = [], w
                 while c != -1:

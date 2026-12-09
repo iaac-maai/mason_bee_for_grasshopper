@@ -1,8 +1,8 @@
 # Mason Bee via Hops
 
-This is an experimental Hops interface for the existing Mason Bee scripts. It exposes **Area**, **Fire Escape**, and **Build** as three Hops URLs. It reuses the scripts in `../grasshopper` so keep the whole `tool` folder together. It does not replace the original Grasshopper definition.
+This is an experimental Hops interface for the existing Mason Bee scripts. It exposes **Area**, **Fire Escape**, and **Build** as three Hops URLs. It reuses the scripts in `../mason_bee_v1/grasshopper` so keep the whole `tool` folder together. It does not replace the original Grasshopper definition.
 
-**Tested with the supplied model:** `Mason_Bee_Hops_Test.gh` connects a local Survey to Hops Area, Fire Escape and Build. The Area check returned 18 fills and 980 m?, Fire Escape returned 18 room results with 2 failures, and Build returned 181 walls and 2 slabs. Animation, report export, second-core calculation, and custom preview styling have not been verified through Hops.
+**Tested with the supplied model:** `../../rhino and gh/Mason_Bee_Hops_Test.gh` connects a local Survey to Hops Area, Fire Escape and Build. The Area check returned 18 fills and 980 m?, Fire Escape returned 18 room results with 2 failures, and Build returned 181 walls and 2 slabs. Animation, report export, second-core calculation, and custom preview styling have not been verified through Hops.
 
 ## Architecture and requirements
 
@@ -15,17 +15,17 @@ In a terminal with the compatible environment active, install the packages using
 
 ```powershell
 python -m pip install rhinoinside pythonnet ghhops-server
-$env:PYTHONPATH = (Resolve-Path "tool/Hops Component/.dependencies").Path
-python "tool/Hops Component/mason_bee_hops.py"
+$env:PYTHONPATH = (Resolve-Path "tool/mason_bee_hops/.dependencies").Path
+python "tool/mason_bee_hops/mason_bee_hops.py"
 ```
 
 Run from the repository root or use the script's full path. The server should print its three URLs. Dependencies are not bundled, and Rhino.Inside startup can take a while. If port 5000 is occupied, stop the other service or change the port in the server and use that port in the URLs below.
 
 ## Local Survey and Move Wall
 
-Open the existing `mason_bee_gh.gh`, or set up `../grasshopper/survey.py` as described in `../README.md`. The Survey Python component remains **local** in Grasshopper. It outputs room curves, room types, names, elevations, doors, exits, optional floorplates and model unit scale. Connect its Timer for model updates. Keep the lists in their original order; flatten each Survey output when connecting to Hops so all room items arrive as one list. Do not separately reorder names, types or floors.
+Open the existing `../../rhino and gh/mason_bee_gh.gh`, or set up `../mason_bee_v1/grasshopper/survey.py` as described in `../mason_bee_v1/README.md`. The Survey Python component remains **local** in Grasshopper. It outputs room curves, room types, names, elevations, doors, exits, optional floorplates and model unit scale. Connect its Timer for model updates. Keep the lists in their original order; flatten each Survey output when connecting to Hops so all room items arrive as one list. Do not separately reorder names, types or floors.
 
-Move Wall remains the original local `../grasshopper/mason_bee_move_wall.py` component. Set its `script_path` to the full path of `../rhino/move_wall.py`; use the button and click the wall in Rhino. Survey then updates and sends the changed geometry to Hops. This is a hybrid setup, not one single Hops component.
+Move Wall remains the original local `../mason_bee_v1/grasshopper/mason_bee_move_wall.py` component. Set its `script_path` to the full path of `../mason_bee_v1/rhino/move_wall.py`; use the button and click the wall in Rhino. Survey then updates and sends the changed geometry to Hops. This is a hybrid setup, not one single Hops component.
 
 ## Make the three Hops components
 
@@ -52,7 +52,7 @@ When Hops retrieves the endpoint definition, its inputs and outputs appear. Conn
 
 | Input | Connection |
 |---|---|
-| `brief_path` | Text panel with the **full server-side path** to `tool/data/brief.csv` or another brief. The server reads this path, not the Grasshopper file's folder. |
+| `brief_path` | Text panel with the **full server-side path** to `tool/mason_bee_v1/data/brief.csv` or another brief. The server reads this path, not the Grasshopper file's folder. |
 | `default_tol` | Number, 10 for 10% |
 | `export` | Boolean toggle; false normally. When true each solve can write the report. |
 | `report_path` | Full writable server-side CSV path; required when export is true. Do not leave this empty when exporting. |
@@ -101,3 +101,5 @@ The saved test file uses absolute paths for its brief and report; update those p
 ## Preview controls in the supplied test file
 
 The test definition connects Hops outputs to named Custom Preview, Mesh, Text Tag 3D and Panel components. Building geometry, escape routes and escape labels have their preview on by default. Area colours and labels, the heatmap, walking people, exit signs and the suggested core are connected but initially hidden to avoid overlapping displays. In Grasshopper, right-click a named component marked `(enable)` and turn **Preview** on; turn off another preview if it obscures the result. Use a Shaded Rhino viewport for the coloured heatmap. The second-core input must also be set to True before any core geometry is generated. The simulation requires the Fire component to be re-solved to advance.
+
+The previous Hops definition and models are now in `../../rhino and gh/`. Existing absolute paths inside legacy definitions may need updating after relocation.

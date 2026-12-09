@@ -18,7 +18,7 @@ import ghhops_server as hs
 hs.params.pprint = lambda *_args, **_kwargs: None
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "grasshopper"
+SCRIPTS = ROOT / "mason_bee_v1" / "grasshopper"
 # RhinoCommon needs a document for tolerance and area mass properties.
 # Retain a reference for the lifetime of the server.
 DOC = Rhino.RhinoDoc.CreateHeadless(None)
