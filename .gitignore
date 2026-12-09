@@ -11,6 +11,10 @@
 *.sln.docstates
 *.env
 
+#3d rhino file and gh file
+.3dm
+.gh
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
